@@ -122,8 +122,6 @@ Unlike Command Shell and PowerShell, the system execution does not consider scri
 
 
 
-
-
 # Keyboard Shortcuts
 
 - `Alt` + `Shift`: change input language
@@ -701,11 +699,26 @@ Common options for multiple commands are:
 Important options:
 
 - `-h`, `--silent`: this supresses all UI of the installation
-- `--installer-type`: the type of the installer. See [supported installer types](https://learn.microsoft.com/en-us/windows/package-manager/winget/#supported-installer-formats)
+- `--installer-type`: the type of the installer. See [Installer Types](#installer-types) for more details.
 - `--scope`: the scope of the installation. Either `user` or `machine`. Typically, if multiple scopes are supported, the user scope is the default.
     - Note that the `MSIX` installers still does not support system wide install, but `winget` is failing to detect that. Therefore, 
         - for packages offering only `MSIX` installers, `machine` scope is impossible, and
         - for packages offering both `MSIX` and other types, we need to specify the type using the `--installer-type` option, if we want to install the package system wide.
+
+### Installer Types
+[supported installer types](https://learn.microsoft.com/en-us/windows/package-manager/winget/#supported-installer-formats)
+
+Winget supports several installer types, but what type will be available for a specific package depends on the package developer. 
+
+To see what installer type will be used by **default** for a specific package, use [`winget show`](https://learn.microsoft.com/en-us/windows/package-manager/winget/show).
+
+To **see all the available installer types**, look in the [repository manifest folder](https://github.com/microsoft/winget-pkgs/blob/master/manifests). The file of interest is:
+
+```text
+ <manifest root>/<first letter of publisher>/<Publisher>/<Package>/<version>/<Publisher>.<Package>.installer.yaml
+```
+
+
 
 ### `winget upgrade`
 [Documentation](https://learn.microsoft.com/en-us/windows/package-manager/winget/upgrade).
@@ -763,6 +776,7 @@ Important properties:
 - It installs every new version to a separate directory. This break some Windows integrations, e.g., tray icon configuration.
 
 
+
 # Task Scheduler
 The task scheduler is a tool for scheduling tasks. Typically, the **task** is:
 
@@ -777,6 +791,21 @@ The **trigger** can be:
 - specifica time
 
 To **configure** the scheduled tasks, we can use either a GUI tool or [powershell cmdlets](Powershell%20Manual.md#task-scheduler).
+
+
+
+# Firewall
+
+## Generate firewall logs
+
+1. Go to Windows firewall and select properties on the right
+2. At the top, choose the profile corresponding to the current network profile
+3. In the logging section, click to customizze
+4. set both DROP and ACCEPT to yes
+
+Do not forgot to turn of the logging after the investigation!
+
+
 
 # Useful Commands
 
@@ -809,28 +838,7 @@ echoargs <command> <arguments>
 Information about users can be obtained with the [`Get-LocalUser`](https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell.localaccounts/get-localuser?view=powershell-7.1) command. By default, the command lists all users. Some useful params:
 
 - `-Name`: Specifies the user account names of the users to get. 
-- `-SID`: Specifies the security identifier (SID) of the users to get. 
-
-
-
-
-
-
-# Open Command Promp from the Windows 10 USB
-
-1. Insert the USB stick
-2. Wait till the first installation screen
-3. `shift` + `F10`
-
-# Firewall
-## Generate firewall logs
-
-1. Go to Windows firewall and select properties on the right
-2. At the top, choose the profile corresponding to the current network profile
-3. In the logging section, click to customizze
-4. set both DROP and ACCEPT to yes
-
-Do not forgot to turn of the logging after the investigation!
+- `-SID`: Specifies the security identifier (SID) of the users to get.
 
 
 
@@ -912,7 +920,34 @@ Important arguments:
 
 
 
-# Disk Cleanup
+# Shims
+[Shims](https://en.wikipedia.org/wiki/Shim_(computing)) are small programs that are used to replace the original program, typically to run it with some additional parameters. On Windows, the shims can be easilly integrated into the system by adding the folder with the shims to the beginning of the `PATH` environment variable.
+
+As a shim, we can use:
+
+- any executable file (`*.exe`)
+- a [batch file](https://en.wikipedia.org/wiki/Batch_file) (`*.bat`, `*.cmd`)
+- a PowerShell script (`*.ps1`)
+    - note that the PowerShell script shims works only for PowerShell. To make it work outside PowerShell, we need to accommpany it with a batch file that runs the PowerShell script:
+    ```batch
+    @echo off
+    powershell -ExecutionPolicy Bypass -File "%~dp0\script.ps1" %*
+    ```
+
+
+
+# Various Tasks
+
+## Transfer Files between Windows and a remote server
+
+We have several options to transfer files between Windows and a remote server, each with its own pros and cons.
+
+- **[SCP (Secure Copy Protocol)](../Security.md#scp-copying-files-over-ssh)**: Built-in and simple. However, does not support advanced features like comparing file timestamps.
+- **[WinSCP](Windows%20Apps.md#winscp)**: A GUI tool for transferring files over SSH. It offers more advanced features compared to SCP, but requires installation and it is very slow for large number of files.
+    - it also have a scripting/cmd interface, but that one is very cumbersome to use.
+- **[Rsync via WSL](../Linux/Linux%20Manual.md#rsync)**: Efficient and simple, but requires WSL to be installed and configured for SSH access to the remote server.
+
+## Disk Cleanup
 
 For disk cleanup, we can start with the build in `Disk Cleanup` tool:
 
@@ -931,66 +966,46 @@ Usuall suspects:
 - `C:\Recovery`: folder for Windows recovery. Typically small, unless a lot of OEM stuff is there.
 - `C:\Users\Fido\AppData\Local\DockerSandboxes`: Docker sandboxes can be several gigabytes in size. There is no easy way to identify which folder/img belongs to which sandbox, but `sbx rm` for any sandbox that is no longer needed is definitely recommended.
 
+## Creating a Bootable USB
+For a Windows installation, follow the instructions in the [Windows Installation](#installation) section.
 
-# Dual Boot
+For a general bootable USB, the steps are as follows:
 
-## Make Windows Work after Linux Uninstall if the Bootloader is Grub
+1. format and partition the USB with [Diskpart](#diskpart):
+   1. open an elevated PowerShell or Command Prompt
+   1. `diskpart`
+   1. `list disk` - to see the available disks
+   1. `select disk <disk number>`
+   1. `detail disk` - to double-check the selected disk is the correct one
+   1. `clean` - to remove all partitions and data from the USB drive
+   1. `convert gpt`
+   1. `create partition primary`
+   1. `format fs=fat32 quick`
+   1. `exit`
+1. mount the ISO containing the bootable image
+    ```PowerShell
+    Mount-DiskImage -ImagePath <path to ISO>
+    ```
+1. copy the contents of the mounted ISO to the USB drive
+    ```PowerShell
+    robocopy <mounted ISO drive letter> <USB drive letter> /E
+    ```
+
+
+## Open Command Promp from the Windows 10 USB
+
+1. Insert the USB stick
+2. Wait till the first installation screen
+3. `shift` + `F10`
+
+
+## Dual Boot
+
+### Make Windows Work after Linux Uninstall if the Bootloader is Grub
 
 1. Get rid of the Grub bootloader
 2. Set the Windows bootloader as the primary partition
 	- it is the small partition at the beginning of the main disk
-
-
-
-# Shims
-[Shims](https://en.wikipedia.org/wiki/Shim_(computing)) are small programs that are used to replace the original program, typically to run it with some additional parameters. On Windows, the shims can be easilly integrated into the system by adding the folder with the shims to the beginning of the `PATH` environment variable.
-
-As a shim, we can use:
-
-- any executable file (`*.exe`)
-- a [batch file](https://en.wikipedia.org/wiki/Batch_file) (`*.bat`, `*.cmd`)
-- a PowerShell script (`*.ps1`)
-    - note that the PowerShell script shims works only for PowerShell. To make it work outside PowerShell, we need to accommpany it with a batch file that runs the PowerShell script:
-    ```batch
-    @echo off
-    powershell -ExecutionPolicy Bypass -File "%~dp0\script.ps1" %*
-    ```
-
-
-# Notepad++
-
-## Configuration
-Usually, it is a good idea to configure autosave. This functionality is available in a plugin called Autosave.
-
-
-## Converting line endings
-Notepad++ can be used to convert line endings in a file or folder. If the whole folder is selected, do not forget to exclude binary files and `.git`.  To do that, add the following `Filter`:
-
-```text
-*.* !/.git !*.png !*.jpg !*.pdf !*.gz !*.xdv !*.xlsx !*.gif !*.eps !*.ttf !*.aab !*.mp3 !*.ico !*.eps !*.shp !*.shx !\.venv
-```
-
-
-# WinSCP
-WinSCP is a graphical tool for file manipulation. Ii can be used both for local and remote files, and it supports various protocols (FTP, SFTP, SCP, WebDAV, etc.).
-
-## Adding a new connection
-There is a simple `New Site` button on the left, which opens a straightforward dialog. The only complicated thing can be the SSH key. To add it, click on the `Advanced` button and go to the `SSH` -> `Authentication` tab. There, we can select the private key file.
-
-
-## Configuration
-By default, WinSCP does not show the hidden files. this may be confusing, as some of the files are only hidden on the server side (e.g., `.htaccess`). To show hidden files, go to `Options` -> `Preferences` -> `Panels` -> `Show Hidden Files`, or press `Ctrl` + `Alt` + `H`.
-
-
-## Bookmarks
-To add bookmarks, go to `Local`/`Remote` -> `Add Path to Bookmarks` or press `Ctrl` + `B`.
-
-To open a bookmark, go to `Local`/`Remote` -> `Go To` -> `Open Drirectory/bookmark` or press `Ctrl` + `O`.
-
-
-# OwnCloud Troubleshooting
-If there is a problem, go to `Settings -> Advanced -> Log Settings` and enable the logging. 
-
 
 
 # Troubleshooting
@@ -1095,64 +1110,3 @@ The most Important information in the log is the `BUGCHECK_CODE`. The meaning of
 ## Text selection cursor turns white in Edge browser
 The problem can be the hardware acceleration. To disable it, go to the Edge settings and disable the `Use hardware acceleration when available` option. Then restart the browser.
 
-
-
-
-
-# Sugarsync
-Quick orientation in the desktop app:
-
-- for file changes, check left menu -> `Activity`
-- for deleted files, check left menu -> `Deleted Items`
-
-## Solving sync problems
-
-1. check if the file is updated in cloud using web browser
-2. if not, check the activity log on the computer with the updated file
-3. if the change is not in the log, a simple hack can help: copy the file outside SugarSync folder and back.
-
-### SugarSync does not sync changes
-Sometimes, the syncing stops without any error. What to do:
-
-1. check [online](https://app.sugarsync.com/), if the files are there
-1. If the files are not there, restart sugarsync:
-    1. exit SugarSync
-    1. in services, restart the SugarSync service
-    1. start SugarSync again
-
-
-# Google Drive
-Google Drive app can do two things:
-
-- back up local files to Google Drive
-- sync Google Drive files to a computer
-
-We will only cover the Google Drive syncing part.
-
-The wole application can work with **multiple accounts**. To switch between accounts, click the account icon in the top right corner and select the desired account.
-
-Google drive sync can work in two modes:
-
-- **Stream files** (default): The files are synced to a virtual folder or drive.
-    - Files are downloaded on-demand (when opened), unless the file/folder is set to be available offline.
-    - Some applications (e.g., LLMs) may have trouble to access the files, eeven when downloaded. Therefore, this mode is not very useful.
-- **Mirror files**: The files are synced normally.
-
-
-
-## Configuration
-The configuration is very confusing as:
-
-- the *basic configuration* is under `Gear Icon` -> `Preferences`. You need to select the account you want to configure prior to opening the preferences.
-- the *advanced configuration* is under `Gear Icon` -> `Preferences` `Google Drive` -> `Gear Icon`. All accounts can be configured here.
-
-
-### Setting up the sync location
-The sync location setting depends on the sync mode.
-
-- for **Stream files**, the sync location setting is in the advanced configuration -> `Google Drive streaming location`.
-- for **Mirror files**, the sync location can be configured only when setting up this mode. This means that if we want to chang the mirror location, we need to
-    1. change the mode to `Stream files` and restart the application
-    2. change the mode back to `Mirror files`, set up the new location and restart the application
-
-In both cases, changing the location requires the folder to be empty. Note that the location set in the `Google Drive streaming location` makes the folder occupied, even if the active mode is `Mirror files`.

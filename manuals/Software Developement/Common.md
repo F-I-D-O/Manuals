@@ -342,9 +342,12 @@ This is unfortunately a default behavior of the IDE output console. To mitigate 
 # Visual Studio Code
 
 ## Configuration
-In VS Code, the configuration is stored in the `settings.json`. 
+In VS Code, the configuration is stored in the `settings.json`.
 
-There is a system file, and also a workspace file, with a higher priority.
+There is a
+
+- **system file**, stored in `<VS Code installation directory>/resources/app/settings.json`, and
+- **workspace file**, with a higher priority, stored in the `<workspace>/.vscode/settings.json`.
 
 Typically, the settings are configured using UI, which can be accessed by clicking on the gear icon in the bottom left corner of the window and selecting `Settings`. 
 

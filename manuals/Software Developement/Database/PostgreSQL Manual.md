@@ -800,10 +800,12 @@ The subtransactions are started:
 
 `psql` is a basic command line utitilty for manipulating postgres database. 
 
-To connect, just type `psql`. By default, it will connect as a user corresponding to the OS user name to the default database for that user. To change it:
+To connect, just type `psql`. By default, it will connect as a user corresponding to the OS user name to the default database for that user on the local server, default port (5432). To change it:
 
 - `-U <user name>`: connect as a different user,
-- `-d <db name>`: connect to the specified database.
+- `-d <db name>`: connect to the specified database,
+- `-h <host>`: connect to the specified host,
+- `-p <port>`: connect to the specified port.
 
 This way, we connect to the database in **interactive mode**. In this mode, we can write multiple SQL commands using one connection. The commands are only executed when correct ending punctuation (usually a semicolon) is encountered. Otherwise, enter just adds a new line and the command is not executed.
 
@@ -821,7 +823,7 @@ psql -d <db name> -c "CREATE DATABASE <db name>" -c "<other command>"
 Other useful parameters:
 
 - `-X`: do not read the `~/.psqlrc` file. This is useful when debuging the `psql` commands or running scripts, as it disables any customizations.
-- `-p`<port number>: specify the port number.  (default is 5432)
+- `-p <port number>`: specify the port number.  (default is 5432)
 - `-l`: list all databases
 
 ## Default database

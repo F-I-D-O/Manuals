@@ -1,3 +1,15 @@
+# Introduction
+
+- [Homepage](https://git-scm.com/)
+- [Documentation](https://git-scm.com/doc)
+- [Wikipedia](https://en.wikipedia.org/wiki/Git_(software))
+
+Git is a distributed version control system that allows multiple developers to work on a project simultaneously, track changes, and manage project history efficiently.
+
+Git uses many subcomands for various operations. Some parameters are commonly used across different subcommands (see [reference](https://git-scm.com/docs/git#_options)), such as:
+
+- `-C <path>`: run the command in the specified path instead of the current working directory
+
 # Installation
 
 ## Windows

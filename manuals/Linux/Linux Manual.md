@@ -105,7 +105,7 @@ appendWindowsPath = false
 
 
 
-# File System
+# Disks and File System
 Unlike Windows, Linux typically doe not split the filesystem into partitions that much. Moreover, each partition path can start anywhere, instead of `<drive letter>:` like in Windows. Typically, the main partition is mounted at `/`. 
 
 
@@ -144,6 +144,9 @@ The `cp` command is used to copy files: `cp <source> <destination>`. The most us
 
 
 ### rsync
+
+- [Options Reference](https://download.samba.org/pub/rsync/rsync.1#OPTION_SUMMARY)
+
 For more sophisticated copying, use [`rsync`](https://rsync.samba.org/) ([documentation](https://download.samba.org/pub/rsync/rsync.1)): `rsync <source> <destination>`. 
 
 Unlike the `cp` command, the `<source>` have a different meaning depending on the trailing slash:
@@ -159,30 +162,37 @@ Unlike the `cp` command, the `<source>` have a different meaning depending on th
     # the content of the source directory is copied to the /path/to/destination/source directory
     ```
 
+**The parent directory of the target directory must exist**, unless you use the `--mkpath` option (only available in newer versions of rsync).
 
-
+#### Common Options
 The most used options are:
 
-- `-r`, `--recursive`: recurse into directories. Only files are copied without this option.
+- `-a`, `--archive`: archive mode, equivalent to `-rlptgoD`
 - `-h`: human readable
+- `-l`, `--links`: copy symlinks as symlinks
+- `--mkpath`: create the target directory path if it does not exist. Only available since version 3.2.3.
+- `-n`, `--dry-run`: perform a trial run with no changes made
+- `-r`, `--recursive`: recurse into directories. Only files are copied without this option.
 
-#### Preserving metadata
 
+#### Options for Preserving metadata
+
+- `--devices`: preserve device files
+- `-D`: equivalent to `--devices --specials`
+- `-g`, `--group`: preserve group
 - `-l`, `--links`: preserve links
+- `-o`, `--owner`: preserve owner
 - `-p`, `--perms`: preserve permissions
+- `--specials`: preserve special files
 - `-t`, `--times`: preserve modification times
 - `-U`, `--atimes`: preserve access times
 - `-N`, `--crtimes`: preserve creation times
-- `-g`, `--group`: preserve group
-- `-o`, `--owner`: preserve owner
-- `--specials`: preserve special files
-- `--devices`: preserve device files
-- `-D`: equivalent to `--devices --specials`
-- `-a`: archive mode, equivalent to `-rlptgoD`
 
-#### Formatting the output
 
-- `--progress`: show progress bar for each file transfer
+#### Controlling the console output
+Without configuration, rsync prints nothing to the console, regardless of whether it transfers files or not. The output can be controlled using the options below.
+
+- `-h`, `--human-readable`: output numbers in a human-readable format
 - [`--info=<FLAG>[<FLAG_VALUE>]`](https://download.samba.org/pub/rsync/rsync.1#opt--info): detailed configuration of the rsync output. Here, 
     - `<FLAG>` is the specific output parameter we want to set:
         BACKUP     Mention files backed up
@@ -204,21 +214,28 @@ The most used options are:
         - `< Number > 1 >`: more detailed output. The maximum level depends on the output parameter we want to set.
 
     - Example: `--info=progress2` will show the progress total progress, instead of the progress bar for each file transfer.
+- `--progress`: show progress bar for each file transfer
+- `--stats`: show statistics at the end of the transfer
+- `-v`, `--verbose`: increase verbosity
 
 #### Overwriting files
 
 - `--ignore-existing`: ignore files that already exist on the destination.
-- `--update`: ignore newer files on the destination.
+- `-u`, `--update`: skip files that are newer on the destination
 - `--checksum`: use checksum to compare files, not the file size and modification time.
 
 
+
 ## Remove file
+[POSIX reference](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/rm.html)
+
 The `rm` command is used to remove files. The most used options are:
 
+- `-d`: remove empty directories
 - `-r`, `-R`: remove recursively
 - `-f`: force
 
-To remove all files in a directory, you can use
+To remove a directory, we must use either the `-d` option for empty directories or the `-r`/`-R` that works for any directory recursively.
 
 
 ## Access rights
@@ -240,6 +257,8 @@ Important aspects:
 - to access a file, the user has to have the `x` right on all folders in the path to the file.
 
 ## Compute directory size
+[POSIX reference](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/du.html)
+
 To compute the size of a directory, use the `du` command:`du <path>`. The most used options are:
 
 - `-h`: human readable
@@ -313,6 +332,24 @@ Important options:
 - [`-o <owner>`, `--owner=<owner>`](https://www.gnu.org/software/coreutils/manual/html_node/install-invocation.html#index-_002d_002downer): set the file owner
 - [`-g <group>`, `--group=<group>`](https://www.gnu.org/software/coreutils/manual/html_node/install-invocation.html#index-_002d_002dgroup-1): set the file group
 - [`-d`, `--directory`](https://www.gnu.org/software/coreutils/manual/html_node/install-invocation.html#index-_002d_002ddirectory-1): create any necessary parent directories, then create the specified directory. Only the specified directory gets the specified attributes, parent directories get default attributes.
+
+
+## Free disk space
+
+- [GNU Coreutils reference](https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html)
+- [POSIX reference](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/df.html)
+- [Wikipedia](https://en.wikipedia.org/wiki/Df_(Unix))
+
+```bash
+df [options] [<path>]
+```
+
+Shows free space available. If `<path>` is specified, the free space is limeted to the file system containing that path.
+
+Important options:
+
+- [`-h`, `--human-readable`](https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html#index-_002d_002dhuman_002dreadable): human-readable output, shows sizes in KB, MB, GB, etc.
+- [`-T`, `--print-type`](https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html#index-_002d_002dprint_002dtype): display the file system type
 
 
 ## List disks and partitions
@@ -829,12 +866,6 @@ the progress bar can be printed using the [`pv`](https://man7.org/linux/man-page
 pv <file> | <other comands>
 # or
 <other comands> | pv | <other comands>
-```
-
-
-## Free disk space
-```bash
-df -h
 ```
 
 

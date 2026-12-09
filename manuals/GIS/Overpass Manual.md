@@ -1,6 +1,15 @@
-# Sources
+# Introduction
 
-- [wiki/Overpass QL](https://wiki.openstreetmap.org/wiki/Overpass_API/Overpass_QL)
+
+
+
+Overpass is an OpenStreetMap ecosystem cosisting of
+
+- [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) - a data consumer API for OpenStreetMap consumers
+- [Overpass QL](https://wiki.openstreetmap.org/wiki/Overpass_API/Overpass_QL) - the query language used to interact with the Overpass API
+- [Overpass Turbo](https://overpass-turbo.eu/) - a web-based interface for running Overpass QL queries that is connected to the Overpass API
+
+
 
 # Structure
 Every statement ends with `;`. There are three types of statements:
@@ -173,3 +182,12 @@ api = overpy.Overpass()
 query = "node(50.0878, 14.4207, 50.0888, 14.4217); out;"
 result = api.query(query)
 ```
+
+
+# API Mirrors
+
+The API is typically provided on the URL of `<provider>/api/interpreter`
+
+The official Overpass API provider is `overpass-api.de`. Additionally, there are several mirrors available that can be used if the main server is down or experiencing high load:
+
+- `maps.mail.ru/osm/tools/overpass` - VK maps

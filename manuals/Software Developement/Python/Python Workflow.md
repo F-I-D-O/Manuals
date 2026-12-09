@@ -189,6 +189,26 @@ Important parameters:
 
 - [`--locked`](https://docs.astral.sh/uv/reference/cli/#uv-sync--locked): use the existing lockfile to determine the versions of the dependencies, instead of re-locking
 
+Running any script is then:
+
+```bash
+uv run <script name> <script arguments>
+```
+
+### Projects that are not Python packages
+Projects that are not Python packages (no `pyproject.toml` file) need a manual virtual environment setup:
+
+```bash
+uv venv --python <python version>
+uv pip install <required packages>
+```
+
+The run any script as
+
+```bash
+uv run --no-project <script name> <script arguments>
+```
+
 
 ## Fixing uv caching mechanism on Windows
 On Windows, hardlinks only works if the files are on the same drive. Therefore, if you are developing on a different drive than `C:`, you need to move the cache there to get hardlinks working (otherwise, uv resorts to copying the files).
@@ -282,6 +302,26 @@ uv cache clean <package name>
 ```
 
 If the `<package name>` is not specified, all packages are cleaned.
+
+
+## Installing tools
+[Official documentation](https://docs.astral.sh/uv/#tools)
+
+From the perspective of `uv`, tools are Python executables that should be available from shell started anywhere, rather than being tied to any virtual environment.
+
+To install a package as a tool, run 
+
+```bash
+uv tool install <package name>
+```
+
+To execute a tool
+
+```bash
+uv tool run <package name> [args...] # or just, 
+<package name>
+```
+
 
 
 # IDE
@@ -630,13 +670,24 @@ setup(
 ## Releasing a new version
 
 1. [licensing](../Common.md#licenses)
-2. check that setup.py contains all requirements: `pipreqs`
 3. release to PyPi (see [Releasing libraries to PyPi](#releasing-libraries-to-pypi))
 4. update the min version in dependencies
 
 ### Releasing libraries to PyPi
 
-1. raise version in `setup.py`
-2. run `sdist`
-	- in Pycharm: `Tools` -> `Run setup.py task` -> `sdist`
-3. upload to pypi: `twine upload dist/*`
+[Official documentation](https://packaging.python.org/en/latest/tutorials/packaging-projects/#generating-distribution-archives)
+
+1. raise the `version` in the `[project]` section of [`pyproject.toml`](#pyprojecttoml)
+	- with uv: `uv version <new version>` or `uv version --bump <major|minor|patch>`
+2. delete the old distribution files from the `dist` directory, so they are not uploaded again
+3. build the source distribution and the wheel. Both are stored in the `dist` directory:
+	- with pip: `python -m build` (requires the `build` package: `pip install build`)
+	- with uv: `uv build`
+4. upload to PyPi:
+	- with pip: `twine upload dist/*` (requires the `twine` package: `pip install twine`)
+	- with uv: `uv publish`
+
+For the upload, PyPi requires an [API token](https://pypi.org/help/#apitoken) instead of a password:
+
+- twine: use `__token__` as the username and the token as the password, or set the `TWINE_USERNAME` and `TWINE_PASSWORD` environment variables
+- uv: use the `--token` parameter or the `UV_PUBLISH_TOKEN` environment variable

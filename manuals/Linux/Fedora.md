@@ -7,7 +7,7 @@ The build in command-line text editor is `vi` not `vim`.
 
 
 # Managing packages
-Fedore uses the `dnf` package manager. It automatically updates the available packages, so a call like `apt get update` is not at all necessary.
+Fedora uses the `dnf` package manager. It automatically updates the available packages, so a call like `apt get update` is not at all necessary.
 
 To **list installed** packages:
 ```bash

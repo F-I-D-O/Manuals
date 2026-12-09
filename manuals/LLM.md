@@ -470,6 +470,23 @@ To **load newly added plugins**, run `/reload-plugins` within Claude. Note that 
 - 🖹 `remote-settings.json`: Actual settings for the policies described in `policy-limits.json`. Ssignature and stamp files exists too, analogously to the `policy-limits.json` files.
 - 🖹 `settings.json`: claude settings.
 
+
+## Integrations
+This section provides a list of integrations that can be configured in Claude web GUI and therefore, work accross devices automatically. The sections are grouped by the service or platform they belong to. These integrations can be implemented as:
+
+- **Connectors** - MCP servers automatically set up to work with your Claude account
+- **Built-in integrations** - Integrations for the claude chat
+
+Both the connectors and built-in integrations can be configured in the Claude web GUI under 
+`Settings` → `Plugins` → `Browse Plugins` ([https://claude.ai/plugins](https://claude.ai/plugins))
+
+### Github
+Github has both connector and built-in integration available:
+
+- **Connector** (name: `github`): basically the [GitHub MCP](#github-mcp) that is automatically set up for each workspace. Requires the GitHub PAT stored in the `GITHUB_PERSONAL_ACCESS_TOKEN` environment variable.
+- **Built-in integration**: (name: `GitHub`): allows direct interaction with GitHub repositories from the Claude chat.
+
+
 # Supermaven
 
 - [Homepage](https://supermaven.com/)
@@ -528,12 +545,13 @@ It is important to isolate the LLM from the host machine so that it does not dem
 
 First, install Docker Sandbox according to the instructions. Docker desktop is not required.
 
-To **run a sandboxed LLM**, run `sbx run <agent>`, where `<agent>` is the name of a built-in agent, e.g., `claude`. The available agents are listed in the [`sbx run` reference](https://docs.docker.com/reference/cli/sbx/run/), currently: `claude`, `codex`, `copilot`, `cursor`, `devin`, `docker-agent`, `droid`, `gemini`, `kiro`, `opencode`, `shell`.
+The basic workflow is:
 
-This `sbx run` command for a directory automatically creates a new sandbox. To reattach to this sandbox after exiting, run `sbx run --name <sandbox name>` (the agent is read from the sandbox spec). The `<sandbox name>` is:
+1. Create a sandbox (`sbx create`)
+1. Execute commands inside the sandbox (`sbx exec`)
 
-- the name provided when creating the sandbox using the `--name` flag, or
-- an automatically generated name, typically `<agent>-<workspace root directory>`
+Alternatively, we can create a sandbox and run agent inside it in a single step using the `sbx run` command.
+
 
 ### Create a sandbox without running it
 [Official documentation](https://docs.docker.com/ai/sandboxes/usage/#create-without-attaching)
@@ -561,6 +579,18 @@ In addition to start a claude interactive session, we can also execute arbitrary
 Important flags:
 
 - `-i`, `--interactive`: start an interactive session
+
+
+### Executing a Sandboxed LLM (`sbx run`)
+[reference](https://docs.docker.com/reference/cli/sbx/run/)
+
+The `sbx run <agent>` is a command that creates a sandbox if a sandbox with the same *name*  does not exist and runs the specified agent inside it. 
+The `<agent>` is the name of a built-in agent, e.g., `claude`. The available agents are listed in the [`sbx run` reference](https://docs.docker.com/reference/cli/sbx/run/), currently: `claude`, `codex`, `copilot`, `cursor`, `devin`, `docker-agent`, `droid`, `gemini`, `kiro`, `opencode`, `shell`.
+
+Most important parameters:
+
+- `--name <sandbox name>`: specify the name of the sandbox to create or attach to. By default, an automatically generated name is used, typically `<agent>-<workspace root directory>`.
+
 
 
 ### Copy files from the sandbox
@@ -787,6 +817,68 @@ The usage is as follows:
     - a custom secret, using `sbx secret set-custom`
 1. use it in the sendbox
 
+Both `sbx secret set` and `sbx secret set-custom` does the following:
+
+- create a secret binding that replace the secret placeholder by the actual secret value in the outgoing HTTP/HTTPS requests for the specified host.
+- store the secret placeholder into an environment variable in the sandboxes specified by the command scope (global by default)
+    - for the `secret set-custom` command, variables for existing sandboxes must be set manually
+
+
+Parameters shared for both pre-defined and custom secrets include:
+
+- `--refresh <refresh interval>`: the secret is refreshed every `<refresh interval>`. By default, the secret is never refreshed automatically.
+- `--sandbox`: the sandbox to which the secret is bound. By default, the secret is bound to all sandboxes.
+
+#### Pre-defined Secrets
+[Reference](https://docs.docker.com/reference/cli/sbx/secret/set/)
+
+Pre-defined secrets are secrets for commonly used services for which the following is pre-configured:
+
+- the environment variable that the service expects (`--env` in custom secrets)
+- the host to which the secret is bound (`--host` in custom secrets)
+
+The usage is as follows:
+```bash
+sbx secret set <secret name> <token specification>
+```
+
+The `<token specification>` may be:
+
+- a **literal token value** (`-t <token value>` , `--token <token value>`)
+- **stdin** (`--password-stdin`): reads the token value from standard input
+- and more
+
+The following pre-defined secrets are available:
+
+| Secret Name | Service | Environment Variable | Host |
+|-------------|---------|--------------------|------|
+| claude | Claude AI |  |  |
+| github | GitHub CLI (`gh`) |  `GH_TOKEN` | |
+
+
+#### Custom Secrets
+[Reference](https://docs.docker.com/reference/cli/sbx/secret/set-custom/)
+
+To create a custom secret, we can use
+
+```bash
+sbx secret set-custom --host <host> <token specification>`
+```
+
+Required parameters:
+
+- `--host`: The host name defines the HTTP/HTTPS host to which the secret is bound.
+    - multiple `--host` parameters can be specified
+    - if a part of the domain is not specified, it applies to all variants, i.e., `.example.com` matches `api.example.com` and `www.example.com`
+- `<token specification>` may be:
+    - a **literal token value** (`-t <token value>` , `--token <token value>`)
+    - **stdin** (`--value-stdin`): reads the token value from standard input
+    - **command output** (`--command <command>`): uses the stdout of the specified command as the secret value.
+
+Other important parameters:
+
+- `--env <env var>`: sets `<env var>` in any new sandboxes to the secret placeholder.
+
 
 #### Updating Secrets
 Secrets can be updated using the same command as creating them (`set` or `set-custom`). However, we need to identify the secret by its placeholder, not by its name. For that, we use the `--placeholder` parameter:
@@ -796,28 +888,6 @@ sbx secret set-custom  --placeholder <placeholder> <secret params>
 ```
 
 Note that we need to repeat all the previously used parameters, if we want to preserve them.
-
-#### Custom Secrets
-[Reference](https://docs.docker.com/reference/cli/sbx/secret/set-custom/)
-
-To create a custom secret, we can use the `sbx secret set-custom` command. This:
-
-- creates a secret binding that replace the secret placeholder by the actual secret value in the outgoing HTTP/HTTPS requests
-- stores the secret placeholder into an environment variable. 
-    - Note that this second step only affects new sandboxes.
-
-Required parameters:
-
-- `--host`: The host name defines the HTTP/HTTPS host to which the secret is bound.
-    - multiple `--host` parameters can be specified
-    - if a part of the domain is not specified, it applies to all variants, i.e., `.example.com` matches `api.example.com` and `www.example.com`
-
-Other important parameters:
-
-- `--env <env var>`: sets `<env var>` in any new sandboxes to the secret placeholder.
-- `--command <command>`: uses `<command>` stdout as the secret value.
-- `--sandbox`: the sandbox to which the secret is bound. By default, the secret is bound to all sandboxes.
-- `--refresh <refresh interval>`: the secret is refreshed every `<refresh interval>`. By default, the secret is never refreshed automatically.
 
 
 ### Kits

@@ -7,6 +7,13 @@ Quarto is a software for scientific writing. Its format is based on jupyter note
 
 The Quarto files have the extension `.qmd`.
 
+To compile quarto documents, use the `quarto render` command followed by the file name:
+```bash
+quarto render <file.qmd>
+```
+
+By default, Quarto will generate the output in the same directory as the source file, with the appropriate file extension based on the output format specified in the YAML header. The output format can be specified in the YAML header using the `format` key., the default is `html`.
+
 
 # VS Code Integration
 
@@ -35,3 +42,13 @@ Some options are shared across formats, most notably:
 [Tutorial](https://quarto.org/docs/authoring/markdown-basics.html#equations)
 
 Math can be wrapped in `$...$` for inline math or `$$...$$` for display math. Note that for inline math, the **`$` cannot have spaces surrounding it from inside** - in that case, it will not be recognized as math.
+
+
+# Output Formats
+
+## HTML
+
+HTML is the default output format for Quarto documents. When rendering to HTML, Quarto generates 
+
+- `<document name>.html`: the generated HTML file corresponding to the Quarto source file.
+- `<document name>_files/`: a directory containing supporting files for the HTML output, such as images, CSS, and JavaScript files. Note that these files are necessary for the proper rendering of the HTML document and should be kept alongside the HTML file.

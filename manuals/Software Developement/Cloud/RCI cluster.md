@@ -16,6 +16,24 @@
 - You run your job with `sbatch` command with allocated resources
     - Example sbatch: `sbatch --mem=30G -t 60 -n30 -o /home/fiedlda1/Amodsim/log/ih.log /home/fiedlda1/Amodsim/rci_launchers/ih.sh`
 
+
+# Storage
+[Official instructions](https://login.rci.cvut.cz/wiki/storage)
+
+The following storage partitions are available:
+
+| Mount Path | Description | Availability | Quota | Speed | nodes |
+| ------------ | ------------- | ------------ | ------- | ------- | ------------- |
+| `/home/<username>` | User home directories. Not intended for data storage, not even for current experiments or temporary data | implicit | 2.5 TB | medium | all |
+| `/mnt/personal/<username>` | Storage for active experiments| implicit | 10 TB | very high | all |
+| `/mnt/archive/<username>` | Storage for archived experiments | on-request | 100 TB | very slow | `login.rci.cvut.cz` |
+| `/mnt/data/<group>` | Storage for active group experiments | on-request | 500 TB | very high | all |
+| `/mnt/temporary/` | Storage for temporary data | implicit | 100 GB | high | active nodes |
+
+To monitor the **home usage of any user**, there is an [online sheet](https://login.rci.cvut.cz/secure/rci/disk_usage.php)
+
+
+
 # How to clone projects
 Usually, you need to clone some of the SUM projects to start working on the RCI cluster. To do that:
 
@@ -140,12 +158,14 @@ When connecting to the RCI cluster, we have to use the `login2` or `login3` node
 
 
 # Resource limits
-The resource limits are described in the [RCI cluster documentation](https://login.rci.cvut.cz/wiki/jobs_changes). However, the limits:
+The resource limits are described in several places
 
-- do not cover the amd partitions, and
-- there is no information how to determine the role for a user.
-
-Therefore, to know exactly the limits, **it is best to use the [`sacctmgr show`](./Slurm.md#sacctmgr) command**.
+- CPU, GPU, and memory limits are described on the [RCI cluster update page](https://login.rci.cvut.cz/wiki/jobs_changes).
+    - However, the limits:
+        - do not cover the amd partitions, and
+        - there is no information how to determine the role for a user.
+    - Therefore, to know exactly the limits, **it is best to use the [`sacctmgr show`](./Slurm.md#sacctmgr) command**.
+- Storage limits in the table at the top of the [RCI cluster Storage page](https://login.rci.cvut.cz/wiki/storage).
 
 
 # Installing Linux packages

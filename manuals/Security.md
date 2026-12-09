@@ -60,8 +60,15 @@ The program will generate two files:
 To use a private key for ssh connection, two conditions have to be met:
 
 1. in Linux the private key has to have the right permissions:
-    - the key file has to be read/write only for the owner (`600`)
-    - the folder containing the key file has to be read/write/execute only for the owner (`700`)
+	- the folder containing the key file has to be read/write/execute only for the owner (`700`)
+		```bash
+		install -d -m 700 ~/.ssh/private_keys
+		```
+	- the key file has to be read/write only for the owner (`600`)
+		```bash
+		install -m 600 <private key file> ~/.ssh/private_keys/
+		```
+
 1. you have to specify that the private key should be used for the connection. This can be done in multiple ways:
     - using the `-i` parameter of the `ssh` command
     - specifying the key in the `~/.ssh/config` file
@@ -232,15 +239,18 @@ It is important to delete/updete all of these recorsds in case the server change
 More info is at this [SO answer](https://security.stackexchange.com/questions/20706/what-is-the-difference-between-authorized-keys-and-known-hosts-file-for-ssh/20710#20710).
 
 
-## SCP: Copying files over SSH using 
+## SCP: Copying files over SSH
+[Reference](https://man.openbsd.org/scp.1)
+
 The `scp` command is used to copy files over SSH. The syntax is:
 ```bash
 scp <source> <destination>
 ```
 The `<source>` and `<destination>` can be either local or remote. The remote files are specified using the `<username>@<address>:<path>` syntax.
 
+Note that only basic file copying is supported with `scp`. Things like **smart overwriting based on file modification times or checksums are not supported**.
 
-### Problems
+### Troubleshooting
 
 - `protocol error: filename does not match request`: This error is triggered if the path contains unexpected characters. Sometimes, it can be triggered even for correct path, if the local console does not match the remote console. In that case, the solution is to use the `-T` parameter to disable the security check.
 - `file does not exists`: This can happen if the path is incorrect, but also if we use some bad quotting. If the solution is not obvious, try the most simple path possible in command line.
