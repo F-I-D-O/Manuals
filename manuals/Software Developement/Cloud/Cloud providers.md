@@ -43,6 +43,8 @@ Most used subcommands:
 
 
 ### Authentication
+[`gcloud auth` Reference](https://docs.cloud.google.com/sdk/gcloud/reference/auth)
+
 There are two types of authentication in Google Cloud:
 
 - Google Cloud CLI authentication:
@@ -73,6 +75,17 @@ Reauthentication required.
 Please enter your password:
 ```
 In this case, we need to type the password to the active google account.
+
+
+#### Application Default Credentials
+
+[Official documentation](https://docs.cloud.google.com/docs/authentication/application-default-credentials)
+
+Application Default Credentials (ADC) is a system that provides a way for applications to automatically find and use the appropriate credentials to authenticate with Google Cloud services. It is the way for external applications to authenticate.
+
+To authenticate, run `gcloud auth application-default login`.
+
+Note that **ADC is an authentication mechanism parallel to the normal Google Cloud CLI authentication** (`gcloud auth login`). Therefore, when logging in using ADC, you are still logged in with the Google Cloud CLI separately, and you can use ADC despite `gcloud auth list` showing a different active account.
 
 
 ### Filtering

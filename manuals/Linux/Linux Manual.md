@@ -104,6 +104,40 @@ appendWindowsPath = false
 1. restart WSL
 
 
+# Printing file content
+
+There are several commands to print the content of a file in Linux:
+
+- `cat <file>`: prints the entire content of the file
+- `less <file>`: entire content of the file, one screen at a time, allows scrolling and searching
+- `more <file>`: similar to `less`, but with more limited functionality
+- `head <file>`: prints limited number of lines from the beginning of the file (default is 10)
+- `tail <file>`: like `head`, but prints lines from the end of the file
+
+
+
+## `head` and `tail`
+
+- [POSIX `head` reference](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/head.html)
+- [POSIX `tail` reference](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/tail.html)
+
+The `head` and `tail` commands are for that, printing the first and last lines, respectively.
+
+Important options:
+
+- `-c <number>`: specifies the number of bytes to print.
+- `-n <number>`: specifies the number of lines to print (default is 10)
+    - `tail` accepts `+<number>` to start printing from the specified line number instead of printing the `<number>` of lines from the end of the file.
+    - analogously, `head` accepts `-n <number>` but this is a GNU extension
+
+The default behavior of `head` and `tail` is like specifying `-n 10`, i.e., printing the first or last 10 lines of the file.
+
+
+### Print lines from to
+```bash
+tail -n +<from line> | head -n <number of lines> 
+```
+
 
 # Disks and File System
 Unlike Windows, Linux typically doe not split the filesystem into partitions that much. Moreover, each partition path can start anywhere, instead of `<drive letter>:` like in Windows. Typically, the main partition is mounted at `/`. 
@@ -120,12 +154,20 @@ The [standard folder structure](https://en.wikipedia.org/wiki/Filesystem_hierarc
 - `/usr/local/bin` and `/usr/local/sbin`: For binaries installed by the user, i.e., not by the package manager.
 
 ## List files
-To list files, use `ls <path>`. By default, it lists the files in the current directory. The most used options are:
 
-- `-l`: list in long format
+[POSIX Reference](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/ls.html)
+
+To list files, use `ls <path>`. When `<path>` is omitted, it lists the files in the current directory.
+
+By default, a short format is used, listing only the file names in multiple columns. **Long format** (one file per line with detailed information) is activated using one of the options `-l`, `-g`, `-n`, or `-o`, which differ in the information they display.
+
+Other used options are:
+
 - `-a`: list all files, including hidden ones
+- `-A`: same as `-a`, but does not list `.` and `..`
 - `-1`: list one file per line (instead of multiple columns)
 - `-d`: list directories themselves, not their contents
+
 
 ### List the full paths
 There is no option of showing the full path. The trick is to use the `-d` option, as directories are listed in the long format by default. So for example, to list full paths of all subdirectories of `<dir>`, you can use:
@@ -133,7 +175,28 @@ There is no option of showing the full path. The trick is to use the `-d` option
 ls -d <dir>/* 
 ```
 
-## Copy files
+### Sorting
+
+There are various options for sorting
+
+- `-c`:  use the file status change time instead of the modification time (for sorting, when combined with `-t`, for display purposes if long format is used)
+- `-r`: reverse the sort order
+- `-S`: sort by file size
+- `-u`: use the last access time instead of the modification time (for sorting, when combined with `-t`, for display purposes if long format is used)
+- `-t`: sort by modification time
+- 
+
+## Copying and moving files
+There are several commands for copying and moving files in Linux:
+
+- `cp`: copy files. Ideal for small to medium-sized copy operations.
+- `mv`: move or rename files. Ideal for renaming or moving files within the same file system.
+- `rsync`: sophisticated copy/move/synchronization tool. Ideal for large data and cross-device transfers.
+
+In general, if the copy/move operation is expected to be large (and for move, involve multiple file systems), it is advisable to use `rsync` instead of `cp` or `mv`.This is because `rsync` is fast and can monitor the progress of the operation.
+
+
+### Copy files with `cp`
 The `cp` command is used to copy files: `cp <source> <destination>`. The most used options are:
 
 - `-r`, `-R`: copy recursively
@@ -141,6 +204,18 @@ The `cp` command is used to copy files: `cp <source> <destination>`. The most us
 - `-f`: force
 - `-p`: preserve permissions and timestamps
 - `-a`: same as `-p -R` plus some other options
+
+### Move files with `mv`
+
+[POSIX reference](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/mv.html)
+
+The `mv` command is used to move or rename files. To move a file, use `mv <source> <destination>`. To rename a file, use the same command with the new name as the destination. The most used options are:
+
+- `-f`: force
+- `-i`: interactive, prompt before overwrite
+- `-n`: do not overwrite existing files
+
+Note that `mv` has no progress indicator. On the same file system, it will finish instantly, just like moving on Windows, but when moving accross file systems, one should consider using tools like `rsync` to monitor progress.
 
 
 ### rsync
@@ -172,7 +247,9 @@ The most used options are:
 - `-l`, `--links`: copy symlinks as symlinks
 - `--mkpath`: create the target directory path if it does not exist. Only available since version 3.2.3.
 - `-n`, `--dry-run`: perform a trial run with no changes made
+- `--no-inc-recursive`: compute the file list before starting the transfer (by default, rsync uses incremental recursion, which copies files as it discovers them).
 - `-r`, `--recursive`: recurse into directories. Only files are copied without this option.
+- `--remove-source-files`: remove source files after transferring them successfully. Effectively, this turns `rsync` into a "move" operation for files.
 
 
 #### Options for Preserving metadata
@@ -189,20 +266,33 @@ The most used options are:
 - `-N`, `--crtimes`: preserve creation times
 
 
+#### Overwriting files
+
+- `--ignore-existing`: ignore files that already exist on the destination.
+- `-u`, `--update`: skip files that are newer on the destination
+- `--checksum`: use checksum to compare files, not the file size and modification time.
+
+
 #### Controlling the console output
 Without configuration, rsync prints nothing to the console, regardless of whether it transfers files or not. The output can be controlled using the options below.
 
 - `-h`, `--human-readable`: output numbers in a human-readable format
-- [`--info=<FLAG>[<FLAG_VALUE>]`](https://download.samba.org/pub/rsync/rsync.1#opt--info): detailed configuration of the rsync output. Here, 
-    - `<FLAG>` is the specific output parameter we want to set:
-        BACKUP     Mention files backed up
+- [`--info=<FLAG>[<FLAG_VALUE>]`](https://download.samba.org/pub/rsync/rsync.1#opt--info): detailed configuration of the rsync output. Here,
+    - `<FLAG>` is the specific output parameter we want to set. Flags are only poorly documented in the man page, nothing in the online reference. Flags:
+        - `BACKUP`: Mention files backed up
         - `COPY`: Mention files copied locally on the receiving side
         - `DEL`: Mention deletions on the receiving side
-        - `FLIST`: Mention file-list receiving/sending (levels 1-2)
+        - `FLIST`: file enumeration progress. Values:
+            - `0`: disable the output (default)
+            - `1`: only mention the files being enumerated
+            - `2`: progress of the file enumeration
         - `MISC`: Mention miscellaneous information (levels 1-2)
         - `MOUNT`: Mention mounts that were found or skipped
         - `NAME`: Mention 1) updated file/dir names, 2) unchanged names
-        - `PROGRESS`: Mention 1) per-file progress or 2) total transfer progress
+        - `PROGRESS`: File transfer progress.
+            - `0`: disable the output (default)
+            - `1`: per-file progress
+            - `2`: total transfer progress
         - `REMOVE`: Mention files removed on the sending side
         - `SKIP`: Mention files that are skipped due to options used
         - `STATS`: Mention statistics at end of run (levels 1-3)
@@ -213,17 +303,18 @@ Without configuration, rsync prints nothing to the console, regardless of whethe
         - `1`: default value
         - `< Number > 1 >`: more detailed output. The maximum level depends on the output parameter we want to set.
 
-    - Example: `--info=progress2` will show the progress total progress, instead of the progress bar for each file transfer.
+    - Examples:
+        - `--info=progress2` will show the progress total progress, instead of the progress bar for each file transfer.
+        - `--info=flist2` will show the file enumeration progress (only useful with `--no-inc-recursive`)
 - `--progress`: show progress bar for each file transfer
 - `--stats`: show statistics at the end of the transfer
 - `-v`, `--verbose`: increase verbosity
 
-#### Overwriting files
+A typical good progress indicaton requires quite lot of arguments:
 
-- `--ignore-existing`: ignore files that already exist on the destination.
-- `-u`, `--update`: skip files that are newer on the destination
-- `--checksum`: use checksum to compare files, not the file size and modification time.
-
+```bash
+rsync <tansfer options> --no-inc-recursive --stats --info=flist2 --info=progress2 <source> <destination>
+```
 
 
 ## Remove file
@@ -234,8 +325,16 @@ The `rm` command is used to remove files. The most used options are:
 - `-d`: remove empty directories
 - `-r`, `-R`: remove recursively
 - `-f`: force
+- `-v`: verbose, show files being removed, each on a separate line
 
 To remove a directory, we must use either the `-d` option for empty directories or the `-r`/`-R` that works for any directory recursively.
+
+### Remove with a progress bar
+If we remove a large number of files on a special filesystem (e.g., network filesystem on supercomputer storage), it can take ages. To monitor progress, we can count files first and then use pv to show the progress bar:
+
+```bash
+ rm -rv <directory> | pv -l -s "$(find <directory> | wc -l)" > /dev/null
+```
 
 
 ## Access rights
@@ -257,9 +356,25 @@ Important aspects:
 - to access a file, the user has to have the `x` right on all folders in the path to the file.
 
 ## Compute directory size
-[POSIX reference](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/du.html)
+There are several ways to compute the size of a directory:
+
+- `du <path>`: build-in, but may be slow for large directories.
+- `gdu <path>`: faster, parallelized version of `du`. It can also list per-subdirectory sizes.
+
+### Disk Usage (`du`)
+
+- [POSIX reference](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/du.html)
+- [Wikipedia](https://en.wikipedia.org/wiki/Du_(Unix))
 
 To compute the size of a directory, use the `du` command:`du <path>`. The most used options are:
+
+- `-h`: human readable
+- `-s`: summarize
+
+### go Disk Usage (`gdu`)
+[GNU manual](https://github.com/dundee/gdu)
+
+The `gdu` command is a faster, parallelized version of `du`. To compute the size of a directory, use the `gdu` command: `gdu <path>`. The most used options are:
 
 - `-h`: human readable
 - `-s`: summarize
@@ -566,6 +681,8 @@ Package management heavily depends on the distribution. Therefore, check the man
 - [Ubuntu package management](Ubuntu.md#managing-packages)
 
 
+
+
 # String Processing
 
 ## String filtering with `grep`
@@ -847,18 +964,6 @@ sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-<version> <prio
 # Other usefull commands
 
 
-## Selecting lines from file
-The `head` and `tail` commands are for that, printing the top and bottom 10 lines, respectively.
-
-### Skip the header
-```bash
-tail -n +2
-```
-
-### Print lines from to
-```bash
-tail -n +<from line> | head -n <number of lines> 
-```
 
 ## Progress bar
 the progress bar can be printed using the [`pv`](https://man7.org/linux/man-pages/man1/pv.1.html) command.

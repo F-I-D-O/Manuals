@@ -33,9 +33,6 @@ Euler diagrams are diagrams depicting set membership relationships. Unlike Venn 
 
 
 
-
-
-
 # Diagrams with D2
 
 - [Homepage](https://d2lang.com/)
@@ -258,3 +255,14 @@ TALA is a new layout engine from the developers of D2. It works better than Dagr
 
 ## Automatic Post-processing
 Unfortunately, D2 does not support any hooks for post-processing. The only way to post-process the diagram automatically is to create a D2 plugin (in Go).
+
+
+# UML Diagrams
+
+- [Wikipedia](https://en.wikipedia.org/wiki/UML)
+
+UML (Unified Modeling Language) is a standardized modeling language used to visualize the design of a system. It provides many diagram types to represent different aspects of a system, such as structure, behavior, and interactions. Mostly, it is used for software engineering, but it can also be applied to other domains where system modeling is required.
+
+Diagram types:
+
+- **[Class Diagram](https://en.wikipedia.org/wiki/Class_diagram)**: Represents the static structure of a system by showing its classes, attributes, operations, and the relationships among objects.
