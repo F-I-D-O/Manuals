@@ -127,24 +127,41 @@ This error means that the ssh server cannot find the server specified as the tun
 2. If the test is unsucessful, try to kill all ssh connections to the server by shutting down all applications with ssh connections tunnels, untill there will be only one connection at the server (the console). The number of ssh connections can be checked with: `sudo netstat -nap | grep :22`
 
 
-## Enabnling SSH Access on Server
+## Configuration
+
+There are two things to configure for SSH.
+
+- SSH client: the app that helps us to connect to SSH servers.
+- SSH server (daemon): the app that allows other machines to connect via SSH.
+
+Both are configured using a plaintext format with a `conf` file extension. Each option is in the form of:
+
+```conf
+<option> <value>
+```
+
+You can either edit the config file directly, or you may use the Linux way of adding a configuration snippet in the `.d` directory. The files are in:
+
+- SSH client: `/etc/ssh/ssh_config` and `/etc/ssh/ssh_config.d/`
+- SSH server: `/etc/ssh/sshd_config` and `/etc/ssh/sshd_config.d/`
+
+
+### Configuring SSH Access on Server
 To enable SSH access, follow these steps:
 
 1. Install openssh server
 	- Ubuntu: `sudo apt update && sudo apt install openssh-server`
 	- Windows: `Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0`
 2. Configure access
-	- Password authentication
-		1. open `shd_config`
-		2. set `PasswordAuothentication yes`
-		3. after restrat you can log in with the user and password used in OS
+	- Password authentication (enabled by default)
+		- to disable, use `PasswordAuthentication no`
 	- [Key authentication](#enabling-key-authentication-for-a-user)
 3. Restart the ssh server:
 	- Ubuntu: `sudo service ssh restart`
 	- Windows: `Restart-Service sshd`
 
 
-### Enabling key authentication for a user
+#### Enabling key authentication for a user
 The user can only use a private key for authentication if the corresponding public key is assigned to the user on server. This is done by adding the public key to the `/home/<username>/.ssh/authorized_keys` file. For a fresh user with no keys, this can be easily established with the following two commands:
 ```bash
 install -d -m 700 -o <username> -g <username> /home/<username>/.ssh

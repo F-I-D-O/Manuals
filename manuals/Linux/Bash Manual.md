@@ -13,14 +13,22 @@ In bash, **commands can be separated** by
 
 Therefore, we can write even complicated commands to a single line in the terminal.
 
-
-General Remarks
+**General Remarks:**
 
 - It's important to use Linux newlines, otherwise, bash scripts will fail with unexpected character error
 - Empty constructs are not allowed, i.e, empty function or loop results in an error
 - brackets needs spaces around them, otherwise, there will be a syntax error
 - space around `=`, which is typical in other languages, is not allowed in bash 
 - bash does not support any data structures, only arrays
+
+
+## Globbing
+
+- [Globbing Manual](../Computer%20Science/CS_concepts.md#globbing)
+- [Man 7](https://man7.org/linux/man-pages/man7/glob.7.html)
+
+In bash, globbing is applied to each part of any pathname (i.e., each substring between slashes). For detailed information on patterns and their usage, refer to the [Globbing Manual](../Computer%20Science/CS_concepts.md#globbing).
+
 
 # Bash modes
 Bash can run in several modes. These modes have some effect, but mainly, it affects the initialization of the environment, i.e., which files are executed at the start of the shell. The modes are:

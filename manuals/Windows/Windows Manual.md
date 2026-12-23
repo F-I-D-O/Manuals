@@ -410,6 +410,42 @@ Some partitions (e.g., system or recovery partitions) cannot be deleted or modif
 1. select the disk to erase using the `select disk <disk number>` command
 2. clean the disk using the `clean` command
 
+
+## Disk Cleanup
+
+For disk cleanup, we can start with the build in `Disk Cleanup` tool:
+
+1. select the disk
+2. click on `Clean up system files`, this will extend the list of folders available for cleanup.
+3. select the folders for cleanup
+
+Next it's good way to map what actually takes up space - Windirsat is  a perfect tool for this
+
+Usuall suspects:
+
+- `C:\hiberfil.sys`: the file used by Windows to store the contents of RAM when hibernating. This have to stay and the size is the RAM size
+- dump files in `C:\Windows\LiveKernelReports`: diagnostic kernel reports of device incidents. Safe to remove.
+- `C:\pagefile.sys`: the file used by Windows to store the virtual memory. This have to stay.
+- `C:\Recovery`: folder for Windows recovery. Typically small, unless a lot of OEM stuff is there.
+- `C:\System Volume Information`: the folder used by Windows to store system restore points and other system data. It has to stay.
+- `C:\Users\<username>\AppData\Local\Docker\wsl\disk\docker_data.vhdx`: Single file for all Docker data (images, containers, named volumes, caches, etc.)
+    - typically, we need to clean up this from inside Docker itself
+- `C:\Users\<username>\AppData\Local\DockerSandboxes`: Docker sandboxes data dir. Itcan be several gigabytes in size. Most of the content lies in the subdirectory `\sandboxes\state\sandboxd\containerd\root\`. the heavy subsubdirectories are:
+    - `\io.containerd.snapshotter.v1.erofs` contains sandox drives and snapshot read only drives:
+        - content:
+            - `*.erofs` are the read-only snapshot drives shared by all sandboxes created using the same container image.
+            - `*.img` are the writable sandbox drives specific to each sandbox.
+        - There is no easy way to identify which folder/img/erofs belongs to which sandbox/template, but we can delete the images and templates we know we do not use:
+            - for sandboxes:
+                - list: `sbx ls`
+                - remove: `sbx rm <sandbox name>`
+            - for templates:
+                - list: `sbx template ls`
+                - remove: `sbx template rm <template name>`
+- `C:\Users\<username>\AppData\Local\wsl\`: WSL images
+
+
+
 # Ownership and Permissions
 
 - [Documentation](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/access-control)
@@ -947,24 +983,7 @@ We have several options to transfer files between Windows and a remote server, e
     - it also have a scripting/cmd interface, but that one is very cumbersome to use.
 - **[Rsync via WSL](../Linux/Linux%20Manual.md#rsync)**: Efficient and simple, but requires WSL to be installed and configured for SSH access to the remote server.
 
-## Disk Cleanup
 
-For disk cleanup, we can start with the build in `Disk Cleanup` tool:
-
-1. select the disk
-2. click on `Clean up system files`, this will extend the list of folders available for cleanup.
-3. select the folders for cleanup
-
-Next it's good way to map what actually takes up space - Windirsat is  a perfect tool for this
-
-Usuall suspects:
-
-- `C:\hiberfil.sys`: the file used by Windows to store the contents of RAM when hibernating. This have to stay and the size is the RAM size
-- dump files in `C:\Windows\LiveKernelReports`: diagnostic kernel reports of device incidents. Safe to remove.
-- `C:\pagefile.sys`: the file used by Windows to store the virtual memory. This have to stay.
-- `C:/System Volume Information`: the folder used by Windows to store system restore points and other system data. This have to stay.
-- `C:\Recovery`: folder for Windows recovery. Typically small, unless a lot of OEM stuff is there.
-- `C:\Users\Fido\AppData\Local\DockerSandboxes`: Docker sandboxes can be several gigabytes in size. There is no easy way to identify which folder/img belongs to which sandbox, but `sbx rm` for any sandbox that is no longer needed is definitely recommended.
 
 ## Creating a Bootable USB
 For a Windows installation, follow the instructions in the [Windows Installation](#installation) section.

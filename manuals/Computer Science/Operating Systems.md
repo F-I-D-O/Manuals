@@ -46,3 +46,31 @@ The **extended partitions** are used to overcome the 4-partition limit of MBR. A
 ### Formatting
 
 Formatting involves creating a file system. Typically, a partition is formatted, although it is also possible to format an entire disk without partitioning it first.
+
+
+
+# Home directory
+Home directory is a personal storage space for the active (logged-in) user. It's location depends on the operating system, but the content is, by a large extent, same across different systems.
+
+The **home directory location** is:
+
+- **Linux/Unix**: `/home/<username>`
+- **Windows**: `C:\Users\<username>`
+- **macOS**: `/Users/<username>`
+
+## Contents of the Home Directory
+Here, we describe the folders commonly found in the home directory across different operating systems.
+
+- 📁 `.apptainer`: Configuration and cache for Apptainer containers (formerly Singularity)
+- 📁 `.dotnet`: Cache and user-specific data for the .NET platform
+- 🖹 `.gitconfig`: User-specific Git configuration file
+- 📁 `.ipython`: Configuration and runtime directory for IPython 
+- 📁 `.java`: Per-user Java configuration and deployment data
+- 📁 `.jupyter`: Configuration of Jupyter notebooks
+- 📁 `.pki`: Stores certificates, keys, and related configuration for Mozilla NSS (Network Security Services) library. This library is used by web browsers and Electron-based applications for handling security credentials.
+- 🖹 `.python_history`: CLI history for Python interactive sessions
+- 📁 `.singularity`: Configuration and cache for Singularity containers
+- 📁 `.ssh`: Stores SSH configuration and keys for the user
+- 📁 `.vcpkg`: Configuration for the vcpkg package manager
+- 📁 `.vscode-server`: Stores the server side data, configuration, and binaries for Visual Studio Code Remote Development (this should only appear on remote).
+- 🖹 `.wget-hsts`: Stores the HTTP Strict Transport Security (HSTS) information for `wget` (basically, what servers require HTTPS).

@@ -147,11 +147,37 @@ Unlike Windows, Linux typically doe not split the filesystem into partitions tha
 The [standard folder structure](https://en.wikipedia.org/wiki/Filesystem_hierarchy_standard) is:
 
 - `/bin` core binaries, usually a limited set distributed with the OS
+- `/etc` system-wide configuration files
 - `/home/<user name>` home directory for the user `<user name>`
+- `/lib` essential shared libraries and kernel modules used by the system (binaries in `/bin` and `/sbin`)
 - `/opt` for software packages distributed in the Windows style, i.e., as a single installation directory.
 - `/sbin` same as `/bin`, but for system binaries, i.e., binaries for system maintenance
 - `/usr/bin` and `/usr/sbin` For binares installed by package managers. Binaries from other sources should not be installed here, as there is a risk of overwritting them by the package manager.
+- `/usr/include`: System-wide header files.
+- `/usr/lib`: libraries for binaries installed in `/usr/bin` and `/usr/sbin`
 - `/usr/local/bin` and `/usr/local/sbin`: For binaries installed by the user, i.e., not by the package manager.
+- `/usr/share`: Architecture-independent program data
+
+
+### Home Directory Contents
+This section describes only the content that is signature for Linux home directories. The standard content that also appears in home directories across different operating systems are described in the [Operating Systems Manual](../Operating%20Systems.md#contents-of-the-home-directory).
+
+- 🖹 `.bash_history`: CLI history for Bash interactive sessions
+- 🖹 `.bash_profile`: User-specific Bash initialization file (see [Bash Initialization](./Bash%20Manual.md#bash-modes-and-environment-initialization))
+- 🖹 `.bashrc`: User-specific Bash configuration file (see [Bash Initialization](./Bash%20Manual.md#bash-modes-and-environment-initialization))
+- 📁 `.cache`: Classic temporary folder
+- 📁 `.config`: User programs' configuration files
+- 📁 `.esmtp_queue`: Queue directory for the esmtp mail system
+- 📁 `.lmod.d`: Module configuration and cache for [Lmod](../Software%20Developement/Cloud/Lmod.md)
+- 📁 `.local`: User program data folder. Subdirectories are similar to the system-wide directory structure:
+    - 📁 `.local/bin`: User programs' executable files
+    - 📁 `.local/etc`: User programs' configuration files
+    - 📁 `.local/include`: User programs' header files
+    - 📁 `.local/lib`: User programs' libraries
+    - 📁 `.local/share`: User programs' data
+- 🖹 `.uuid`: Font cache
+- 📁 `.viminfo`: Cache for the Vim editor
+
 
 ## List files
 
@@ -184,7 +210,6 @@ There are various options for sorting
 - `-S`: sort by file size
 - `-u`: use the last access time instead of the modification time (for sorting, when combined with `-t`, for display purposes if long format is used)
 - `-t`: sort by modification time
-- 
 
 ## Copying and moving files
 There are several commands for copying and moving files in Linux:
@@ -249,7 +274,14 @@ The most used options are:
 - `-n`, `--dry-run`: perform a trial run with no changes made
 - `--no-inc-recursive`: compute the file list before starting the transfer (by default, rsync uses incremental recursion, which copies files as it discovers them).
 - `-r`, `--recursive`: recurse into directories. Only files are copied without this option.
-- `--remove-source-files`: remove source files after transferring them successfully. Effectively, this turns `rsync` into a "move" operation for files.
+- `--remove-source-files`: remove source files after confirming they are in the destination (either after transferring them successfully, or detecting that they already exist there). Effectively, this turns `rsync` into a "move" operation for files.
+
+
+#### Overwriting files
+
+- `--ignore-existing`: ignore files that already exist on the destination.
+- `-u`, `--update`: skip files that are newer on the destination. Note that files that are skipped due to this option are not deleted from `<source>` even if `--remove-source-files` is used.
+- `--checksum`: use checksum to compare files, not the file size and modification time.
 
 
 #### Options for Preserving metadata
@@ -264,13 +296,6 @@ The most used options are:
 - `-t`, `--times`: preserve modification times
 - `-U`, `--atimes`: preserve access times
 - `-N`, `--crtimes`: preserve creation times
-
-
-#### Overwriting files
-
-- `--ignore-existing`: ignore files that already exist on the destination.
-- `-u`, `--update`: skip files that are newer on the destination
-- `--checksum`: use checksum to compare files, not the file size and modification time.
 
 
 #### Controlling the console output
@@ -1038,3 +1063,4 @@ To **paste** text from the system clipboard, we press `Ctrl` + `Shift` + `v`.
 Some programs create temporary files when editing files. When such a file exists for the file you are trying to edit, `vim` will complain about it. If you do not suspect that your file is actually modified, you can safely delete the swap file.
 
 To see the swap file, you need to use the `-a` option of the `ls` command. Typically, it is named `.<your file name>.swp`.
+
